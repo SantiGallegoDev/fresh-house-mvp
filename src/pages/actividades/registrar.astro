@@ -1,0 +1,359 @@
+---
+import Base from '../../layouts/Base.astro';
+import FormSection from '../../components/FormSection.astro';
+import { projects } from '../../data/projects';
+import { inventory } from '../../data/inventory';
+
+const url = new URL(Astro.request.url);
+const proyectoIdParam = url.searchParams.get('proyectoId');
+const selectedProject = proyectoIdParam ? projects.find(p => p.id === proyectoIdParam) : null;
+
+// Filter projects for supervisor (in real app, this would be based on logged user)
+const availableProjects = projects.filter(p => p.estado === 'En curso');
+---
+
+<Base title="Registrar Avance">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Page header -->
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold text-gray-900">Registrar Avance de Obra</h1>
+      <p class="text-gray-600 mt-1">Complete el reporte diario de avance en las caras del proyecto</p>
+    </div>
+
+    <form id="reportForm" class="space-y-6">
+      <!-- Selección de Proyecto -->
+      <FormSection title="Proyecto y Cara" description="Seleccione el proyecto y la cara específica" required>
+        <div class="grid gap-4 md:grid-cols-2">
+          <div>
+            <label for="proyecto" class="block text-sm font-medium text-gray-700 mb-2">
+              Proyecto *
+            </label>
+            <select
+              id="proyecto"
+              name="proyecto"
+              required
+              class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            >
+              <option value="">Seleccionar proyecto</option>
+              {availableProjects.map(project => (
+                <option 
+                  value={project.id} 
+                  selected={selectedProject?.id === project.id}
+                >
+                  {project.nombre} - {project.cliente}
+                </option>
+              ))}
+            </select>
+          </div>
+          
+          <div>
+            <label for="cara" class="block text-sm font-medium text-gray-700 mb-2">
+              Cara del Proyecto *
+            </label>
+            <select
+              id="cara"
+              name="cara"
+              required
+              class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            >
+              <option value="">Seleccionar cara</option>
+              <!-- Options will be populated by JavaScript -->
+            </select>
+          </div>
+        </div>
+      </FormSection>
+
+      <!-- Información del Reporte -->
+      <FormSection title="Información del Reporte" description="Datos del trabajo realizado" required>
+        <div class="grid gap-4 md:grid-cols-3">
+          <div>
+            <label for="fecha" class="block text-sm font-medium text-gray-700 mb-2">
+              Fecha *
+            </label>
+            <input
+              type="date"
+              id="fecha"
+              name="fecha"
+              required
+              class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            />
+          </div>
+          
+          <div>
+            <label for="m2Pintados" class="block text-sm font-medium text-gray-700 mb-2">
+              Metros Cuadrados Pintados *
+            </label>
+            <input
+              type="number"
+              id="m2Pintados"
+              name="m2Pintados"
+              required
+              min="0"
+              step="0.1"
+              class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              placeholder="120.5"
+            />
+          </div>
+          
+          <div>
+            <label for="clima" class="block text-sm font-medium text-gray-700 mb-2">
+              Clima *
+            </label>
+            <select
+              id="clima"
+              name="clima"
+              required
+              class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            >
+              <option value="">Seleccionar clima</option>
+              <option value="Soleado">Soleado</option>
+              <option value="Nublado">Nublado</option>
+              <option value="Lluvia ligera">Lluvia ligera</option>
+              <option value="Lluvia fuerte">Lluvia fuerte</option>
+              <option value="Ventoso">Ventoso</option>
+            </select>
+          </div>
+        </div>
+      </FormSection>
+
+      <!-- Materiales Utilizados -->
+      <FormSection title="Materiales Utilizados" description="Registre los materiales consumidos en esta jornada">
+        <div id="materiales-container">
+          <!-- Los materiales se agregarán dinámicamente aquí -->
+        </div>
+        
+        <button
+          type="button"
+          id="add-material-btn"
+          class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors"
+        >
+          <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+          </svg>
+          Agregar Material
+        </button>
+      </FormSection>
+
+      <!-- Notas y Observaciones -->
+      <FormSection title="Notas y Observaciones" description="Información adicional sobre el trabajo realizado">
+        <div>
+          <label for="notas" class="block text-sm font-medium text-gray-700 mb-2">
+            Notas del día
+          </label>
+          <textarea
+            id="notas"
+            name="notas"
+            rows="4"
+            class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            placeholder="Describa cualquier situación especial, inconvenientes o logros del día..."
+          ></textarea>
+        </div>
+      </FormSection>
+
+      <!-- Evidencias Fotográficas -->
+      <FormSection title="Evidencias Fotográficas" description="Suba fotos del avance realizado">
+        <div>
+          <label for="fotos" class="block text-sm font-medium text-gray-700 mb-2">
+            Fotos del avance
+          </label>
+          <input
+            type="file"
+            id="fotos"
+            name="fotos"
+            multiple
+            accept="image/*"
+            class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+          />
+          <p class="text-sm text-gray-500 mt-1">Puede seleccionar múltiples fotos</p>
+        </div>
+      </FormSection>
+
+      <!-- Botones de acción -->
+      <div class="flex justify-end space-x-4 pt-6 border-t border-gray-200">
+        <a
+          href="/dashboard"
+          class="px-6 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors"
+        >
+          Cancelar
+        </a>
+        <button
+          type="submit"
+          class="px-6 py-2 border border-transparent rounded-xl text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 transition-colors"
+        >
+          Guardar Reporte
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    import { ToastManager } from '../../components/Toast.ts';
+
+    const projectsData = {projects: JSON.stringify(projects)};
+    const inventoryData = {inventory: JSON.stringify(inventory)};
+    
+    let materialCounter = 0;
+
+    function addMaterial() {
+      materialCounter++;
+      const container = document.getElementById('materiales-container');
+      
+      const materialDiv = document.createElement('div');
+      materialDiv.className = 'border border-gray-200 rounded-xl p-4 bg-gray-50';
+      materialDiv.innerHTML = `
+        <div class="flex justify-between items-center mb-4">
+          <h4 class="font-medium text-gray-900">Material ${materialCounter}</h4>
+          <button type="button" onclick="removeMaterial(this)" class="text-red-600 hover:text-red-800">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+            </svg>
+          </button>
+        </div>
+        <div class="grid gap-4 md:grid-cols-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Material *
+            </label>
+            <select
+              name="material_item_${materialCounter}"
+              required
+              class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            >
+              <option value="">Seleccionar material</option>
+              ${inventoryData.inventory.map(item => 
+                `<option value="${item.nombre}">${item.nombre}</option>`
+              ).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Cantidad *
+            </label>
+            <input
+              type="number"
+              name="material_qty_${materialCounter}"
+              required
+              min="0"
+              step="0.1"
+              class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              placeholder="15"
+            />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Unidad
+            </label>
+            <input
+              type="text"
+              name="material_unidad_${materialCounter}"
+              readonly
+              class="w-full px-3 py-2 border border-gray-300 rounded-xl bg-gray-100"
+              placeholder="Se llena automáticamente"
+            />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Costo Unitario (COP)
+            </label>
+            <input
+              type="number"
+              name="material_costo_${materialCounter}"
+              readonly
+              class="w-full px-3 py-2 border border-gray-300 rounded-xl bg-gray-100"
+              placeholder="Se llena automáticamente"
+            />
+          </div>
+        </div>
+      `;
+      
+      container.appendChild(materialDiv);
+      
+      // Add event listener for material selection
+      const materialSelect = materialDiv.querySelector(`select[name="material_item_${materialCounter}"]`);
+      const unidadInput = materialDiv.querySelector(`input[name="material_unidad_${materialCounter}"]`);
+      const costoInput = materialDiv.querySelector(`input[name="material_costo_${materialCounter}"]`);
+      
+      materialSelect.addEventListener('change', function() {
+        const selectedMaterial = inventoryData.inventory.find(item => item.nombre === this.value);
+        if (selectedMaterial) {
+          unidadInput.value = selectedMaterial.unidad;
+          costoInput.value = selectedMaterial.costoUnitario;
+        } else {
+          unidadInput.value = '';
+          costoInput.value = '';
+        }
+      });
+    }
+
+    function removeMaterial(button) {
+      button.closest('.border').remove();
+    }
+
+    function updateCaras() {
+      const proyectoSelect = document.getElementById('proyecto');
+      const caraSelect = document.getElementById('cara');
+      const selectedProjectId = proyectoSelect.value;
+      
+      // Clear existing options
+      caraSelect.innerHTML = '<option value="">Seleccionar cara</option>';
+      
+      if (selectedProjectId) {
+        const project = projectsData.projects.find(p => p.id === selectedProjectId);
+        if (project && project.caras) {
+          project.caras.forEach(cara => {
+            const option = document.createElement('option');
+            option.value = cara.id;
+            option.textContent = `${cara.nombre} (${cara.metrosCuadrados} m² - ${cara.avance}% completado)`;
+            caraSelect.appendChild(option);
+          });
+        }
+      }
+    }
+
+    // Make functions global
+    window.removeMaterial = removeMaterial;
+
+    document.addEventListener('DOMContentLoaded', function() {
+      // Parse data
+      projectsData.projects = JSON.parse(projectsData.projects);
+      inventoryData.inventory = JSON.parse(inventoryData.inventory);
+      
+      // Set today's date
+      document.getElementById('fecha').value = new Date().toISOString().split('T')[0];
+      
+      // Add first material by default
+      addMaterial();
+
+      // Add material button
+      document.getElementById('add-material-btn').addEventListener('click', addMaterial);
+
+      // Project selection change
+      document.getElementById('proyecto').addEventListener('change', updateCaras);
+      
+      // Initialize caras if project is preselected
+      updateCaras();
+
+      // Form submission
+      document.getElementById('reportForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(e.target);
+        const proyecto = formData.get('proyecto');
+        const cara = formData.get('cara');
+        const m2Pintados = formData.get('m2Pintados');
+        
+        if (!proyecto || !cara || !m2Pintados) {
+          ToastManager.show('Por favor complete todos los campos requeridos', 'error');
+          return;
+        }
+
+        // Simulate report creation
+        ToastManager.show('Reporte de avance guardado exitosamente', 'success');
+        
+        setTimeout(() => {
+          window.location.href = '/actividades/ok';
+        }, 1500);
+      });
+    });
+  </script>
+</Base>

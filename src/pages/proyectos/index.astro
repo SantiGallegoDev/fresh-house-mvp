@@ -1,0 +1,239 @@
+---
+import Base from '../../layouts/Base.astro';
+import DataTable from '../../components/DataTable.astro';
+import StatusBadge from '../../components/StatusBadge.astro';
+import ProgressBar from '../../components/ProgressBar.astro';
+import { projects } from '../../data/projects';
+import { users } from '../../data/users';
+
+const supervisors = users.filter(u => u.rol === 'Supervisor');
+---
+
+<Base title="Proyectos">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Page header -->
+    <div class="flex items-center justify-between mb-8">
+      <div>
+        <h1 class="text-3xl font-bold text-gray-900">Proyectos</h1>
+        <p class="text-gray-600 mt-1">Gestiona todos los proyectos de pintura</p>
+      </div>
+      <div class="flex space-x-3">
+        <a
+          href="/proyectos/nuevo"
+          class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-xl shadow-sm text-white bg-primary-600 hover:bg-primary-700 transition-colors"
+        >
+          <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+          </svg>
+          Nuevo Proyecto
+        </a>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
+      <div class="grid gap-4 md:grid-cols-4">
+        <div>
+          <label for="search" class="block text-sm font-medium text-gray-700 mb-2">
+            Buscar proyecto
+          </label>
+          <input
+            type="text"
+            id="search"
+            placeholder="Nombre o cliente..."
+            class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+          />
+        </div>
+        
+        <div>
+          <label for="statusFilter" class="block text-sm font-medium text-gray-700 mb-2">
+            Estado
+          </label>
+          <select
+            id="statusFilter"
+            class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+          >
+            <option value="">Todos los estados</option>
+            <option value="Planificado">Planificado</option>
+            <option value="En curso">En curso</option>
+            <option value="En pausa">En pausa</option>
+            <option value="Finalizado">Finalizado</option>
+          </select>
+        </div>
+        
+        <div>
+          <label for="supervisorFilter" class="block text-sm font-medium text-gray-700 mb-2">
+            Supervisor
+          </label>
+          <select
+            id="supervisorFilter"
+            class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+          >
+            <option value="">Todos los supervisores</option>
+            {supervisors.map(supervisor => (
+              <option value={supervisor.nombre}>{supervisor.nombre}</option>
+            ))}
+          </select>
+        </div>
+        
+        <div class="flex items-end">
+          <button
+            onclick="clearFilters()"
+            class="w-full px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors"
+          >
+            Limpiar filtros
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Projects table -->
+    <DataTable headers={['Proyecto', 'Cliente', 'Estado', 'Avance', 'Fechas', 'Supervisor', 'Presupuesto', 'Acciones']} id="projects-table">
+      {projects.map(project => (
+        <tr class="hover:bg-gray-50 transition-colors cursor-pointer" onclick={`window.location.href='/proyectos/${project.id}'`}>
+          <td class="px-6 py-4 whitespace-nowrap">
+            <div>
+              <div class="text-sm font-medium text-gray-900">{project.nombre}</div>
+              <div class="text-sm text-gray-500">{project.ubicacion}</div>
+            </div>
+          </td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+            {project.cliente}
+          </td>
+          <td class="px-6 py-4 whitespace-nowrap">
+            <StatusBadge status={project.estado} />
+          </td>
+          <td class="px-6 py-4 whitespace-nowrap">
+            <div class="w-24">
+              <ProgressBar 
+                value={project.avance} 
+                showPercentage={true} 
+                size="sm"
+                color={project.avance >= 80 ? 'green' : project.avance >= 50 ? 'primary' : 'yellow'}
+              />
+            </div>
+          </td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+            <div>
+              <div>Inicio: {project.fechaInicio}</div>
+              <div class="text-gray-500">Fin: {project.fechaFin}</div>
+            </div>
+          </td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+            {project.supervisor}
+          </td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+            <div>
+              <div class="font-medium">
+                {new Intl.NumberFormat('es-CO', {
+                  style: 'currency',
+                  currency: 'COP',
+                  minimumFractionDigits: 0,
+                  maximumFractionDigits: 0
+                }).format(project.presupuesto)}
+              </div>
+              <div class="text-gray-500">
+                Ejecutado: {new Intl.NumberFormat('es-CO', {
+                  style: 'currency',
+                  currency: 'COP',
+                  minimumFractionDigits: 0,
+                  maximumFractionDigits: 0
+                }).format(project.ejecutado)}
+              </div>
+            </div>
+          </td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+            <div class="flex space-x-2">
+              <a 
+                href={`/proyectos/${project.id}`} 
+                class="text-primary-600 hover:text-primary-900 px-3 py-1 rounded-lg hover:bg-primary-50 transition-colors"
+                onclick="event.stopPropagation()"
+              >
+                Ver
+              </a>
+              {project.estado === 'En curso' && (
+                <a 
+                  href={`/actividades/registrar?proyectoId=${project.id}`}
+                  class="text-green-600 hover:text-green-900 px-3 py-1 rounded-lg hover:bg-green-50 transition-colors"
+                  onclick="event.stopPropagation()"
+                >
+                  Registrar
+                </a>
+              )}
+            </div>
+          </td>
+        </tr>
+      ))}
+    </DataTable>
+
+    <!-- Summary stats -->
+    <div class="mt-8 grid gap-4 md:grid-cols-4">
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+        <div class="text-2xl font-bold text-primary-600">{projects.length}</div>
+        <div class="text-sm text-gray-600">Total proyectos</div>
+      </div>
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+        <div class="text-2xl font-bold text-green-600">{projects.filter(p => p.estado === 'En curso').length}</div>
+        <div class="text-sm text-gray-600">En curso</div>
+      </div>
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+        <div class="text-2xl font-bold text-blue-600">{projects.filter(p => p.estado === 'Finalizado').length}</div>
+        <div class="text-sm text-gray-600">Finalizados</div>
+      </div>
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+        <div class="text-2xl font-bold text-gray-900">
+          {new Intl.NumberFormat('es-CO', {
+            style: 'currency',
+            currency: 'COP',
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0
+          }).format(projects.reduce((acc, p) => acc + p.presupuesto, 0))}
+        </div>
+        <div class="text-sm text-gray-600">Valor total</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    import { ToastManager } from '../../components/Toast.ts';
+
+    function clearFilters() {
+      document.getElementById('search').value = '';
+      document.getElementById('statusFilter').value = '';
+      document.getElementById('supervisorFilter').value = '';
+      filterProjects();
+    }
+
+    function filterProjects() {
+      const searchTerm = document.getElementById('search').value.toLowerCase();
+      const statusFilter = document.getElementById('statusFilter').value;
+      const supervisorFilter = document.getElementById('supervisorFilter').value;
+      
+      const rows = document.querySelectorAll('#projects-table tbody tr');
+      
+      rows.forEach(row => {
+        const projectName = row.cells[0].textContent.toLowerCase();
+        const clientName = row.cells[1].textContent.toLowerCase();
+        const status = row.querySelector('.inline-flex').textContent.trim();
+        const supervisor = row.cells[5].textContent;
+        
+        const matchesSearch = projectName.includes(searchTerm) || clientName.includes(searchTerm);
+        const matchesStatus = !statusFilter || status === statusFilter;
+        const matchesSupervisor = !supervisorFilter || supervisor === supervisorFilter;
+        
+        if (matchesSearch && matchesStatus && matchesSupervisor) {
+          row.style.display = '';
+        } else {
+          row.style.display = 'none';
+        }
+      });
+    }
+
+    // Add event listeners
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('search').addEventListener('input', filterProjects);
+      document.getElementById('statusFilter').addEventListener('change', filterProjects);
+      document.getElementById('supervisorFilter').addEventListener('change', filterProjects);
+    });
+  </script>
+</Base>

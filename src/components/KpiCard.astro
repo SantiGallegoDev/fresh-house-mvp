@@ -1,0 +1,57 @@
+---
+interface Props {
+  title: string;
+  value: string;
+  subtitle?: string;
+  icon?: string;
+  trend?: 'up' | 'down' | 'neutral';
+  trendValue?: string;
+}
+
+const { title, value, subtitle, icon, trend, trendValue } = Astro.props;
+---
+
+<div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-all duration-200">
+  <div class="flex items-start justify-between">
+    <div class="flex-1">
+      <p class="text-sm font-medium text-gray-600 mb-2">{title}</p>
+      <p class="text-2xl font-bold text-gray-900 mb-1">{value}</p>
+      {subtitle && (
+        <p class="text-sm text-gray-500">{subtitle}</p>
+      )}
+      {trend && trendValue && (
+        <div class="flex items-center mt-2">
+          <svg
+            class={`w-4 h-4 mr-1 ${
+              trend === 'up' ? 'text-green-500' : 
+              trend === 'down' ? 'text-red-500' : 
+              'text-gray-400'
+            }`}
+            fill="currentColor"
+            viewBox="0 0 20 20"
+          >
+            {trend === 'up' ? (
+              <path fill-rule="evenodd" d="M5.293 9.707a1 1 0 010-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L10 6.414 6.707 9.707a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+            ) : trend === 'down' ? (
+              <path fill-rule="evenodd" d="M14.707 10.293a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 111.414-1.414L10 13.586l3.293-3.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+            ) : (
+              <path fill-rule="evenodd" d="M3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"></path>
+            )}
+          </svg>
+          <span class={`text-sm font-medium ${
+            trend === 'up' ? 'text-green-600' : 
+            trend === 'down' ? 'text-red-600' : 
+            'text-gray-600'
+          }`}>
+            {trendValue}
+          </span>
+        </div>
+      )}
+    </div>
+    {icon && (
+      <div class="flex-shrink-0 p-3 bg-primary-50 rounded-xl">
+        <div class="w-6 h-6 text-primary-600" set:html={icon}></div>
+      </div>
+    )}
+  </div>
+</div>

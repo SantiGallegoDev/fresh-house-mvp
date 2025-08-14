@@ -1,0 +1,301 @@
+---
+import Base from '../../layouts/Base.astro';
+import FormSection from '../../components/FormSection.astro';
+import { users } from '../../data/users';
+
+const supervisors = users.filter(u => u.rol === 'Supervisor');
+---
+
+<Base title="Nuevo Proyecto">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Page header -->
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold text-gray-900">Crear Nuevo Proyecto</h1>
+      <p class="text-gray-600 mt-1">Complete la información del proyecto y defina las caras a pintar</p>
+    </div>
+
+    <form id="projectForm" class="space-y-6">
+      <!-- Datos Generales -->
+      <FormSection title="Datos Generales" description="Información básica del proyecto" required>
+        <div class="grid gap-4 md:grid-cols-2">
+          <div>
+            <label for="nombre" class="block text-sm font-medium text-gray-700 mb-2">
+              Nombre del Proyecto *
+            </label>
+            <input
+              type="text"
+              id="nombre"
+              name="nombre"
+              required
+              class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              placeholder="Ej: Torre Empresarial Norte"
+            />
+          </div>
+          
+          <div>
+            <label for="cliente" class="block text-sm font-medium text-gray-700 mb-2">
+              Cliente *
+            </label>
+            <input
+              type="text"
+              id="cliente"
+              name="cliente"
+              required
+              class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              placeholder="Ej: Constructora Santander"
+            />
+          </div>
+        </div>
+        
+        <div>
+          <label for="ubicacion" class="block text-sm font-medium text-gray-700 mb-2">
+            Ubicación *
+          </label>
+          <input
+            type="text"
+            id="ubicacion"
+            name="ubicacion"
+            required
+            class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            placeholder="Ej: Bogotá, Zona Rosa"
+          />
+        </div>
+      </FormSection>
+
+      <!-- Fechas y Supervisor -->
+      <FormSection title="Fechas y Asignación" description="Cronograma y responsable del proyecto" required>
+        <div class="grid gap-4 md:grid-cols-3">
+          <div>
+            <label for="fechaInicio" class="block text-sm font-medium text-gray-700 mb-2">
+              Fecha de Inicio *
+            </label>
+            <input
+              type="date"
+              id="fechaInicio"
+              name="fechaInicio"
+              required
+              class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            />
+          </div>
+          
+          <div>
+            <label for="fechaFin" class="block text-sm font-medium text-gray-700 mb-2">
+              Fecha de Finalización *
+            </label>
+            <input
+              type="date"
+              id="fechaFin"
+              name="fechaFin"
+              required
+              class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            />
+          </div>
+          
+          <div>
+            <label for="supervisor" class="block text-sm font-medium text-gray-700 mb-2">
+              Supervisor *
+            </label>
+            <select
+              id="supervisor"
+              name="supervisor"
+              required
+              class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            >
+              <option value="">Seleccionar supervisor</option>
+              {supervisors.map(supervisor => (
+                <option value={supervisor.nombre}>{supervisor.nombre}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </FormSection>
+
+      <!-- Presupuesto -->
+      <FormSection title="Presupuesto" description="Valor estimado del proyecto" required>
+        <div>
+          <label for="presupuesto" class="block text-sm font-medium text-gray-700 mb-2">
+            Presupuesto Total (COP) *
+          </label>
+          <input
+            type="number"
+            id="presupuesto"
+            name="presupuesto"
+            required
+            min="0"
+            step="1000"
+            class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            placeholder="45000000"
+          />
+        </div>
+      </FormSection>
+
+      <!-- Caras del Proyecto -->
+      <FormSection title="Caras del Proyecto" description="Defina las diferentes caras o áreas a pintar" required>
+        <div id="caras-container">
+          <!-- Las caras se agregarán dinámicamente aquí -->
+        </div>
+        
+        <button
+          type="button"
+          id="add-cara-btn"
+          class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors"
+        >
+          <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+          </svg>
+          Agregar Cara
+        </button>
+      </FormSection>
+
+      <!-- Documentos -->
+      <FormSection title="Documentos" description="Enlaces y archivos del proyecto">
+        <div>
+          <label for="documentosDrive" class="block text-sm font-medium text-gray-700 mb-2">
+            Carpeta de Microsoft Drive
+          </label>
+          <input
+            type="url"
+            id="documentosDrive"
+            name="documentosDrive"
+            class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            placeholder="https://drive.microsoft.com/folder/..."
+          />
+        </div>
+      </FormSection>
+
+      <!-- Botones de acción -->
+      <div class="flex justify-end space-x-4 pt-6 border-t border-gray-200">
+        <a
+          href="/proyectos"
+          class="px-6 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors"
+        >
+          Cancelar
+        </a>
+        <button
+          type="submit"
+          class="px-6 py-2 border border-transparent rounded-xl text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 transition-colors"
+        >
+          Crear Proyecto
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    import { ToastManager } from '../../components/Toast.ts';
+
+    let caraCounter = 0;
+
+    function addCara() {
+      caraCounter++;
+      const container = document.getElementById('caras-container');
+      
+      const caraDiv = document.createElement('div');
+      caraDiv.className = 'border border-gray-200 rounded-xl p-4 bg-gray-50';
+      caraDiv.innerHTML = `
+        <div class="flex justify-between items-center mb-4">
+          <h4 class="font-medium text-gray-900">Cara ${caraCounter}</h4>
+          <button type="button" onclick="removeCara(this)" class="text-red-600 hover:text-red-800">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+            </svg>
+          </button>
+        </div>
+        <div class="grid gap-4 md:grid-cols-2">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Nombre de la Cara *
+            </label>
+            <input
+              type="text"
+              name="cara_nombre_${caraCounter}"
+              required
+              class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              placeholder="Ej: Fachada Principal"
+            />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Metros Cuadrados *
+            </label>
+            <input
+              type="number"
+              name="cara_m2_${caraCounter}"
+              required
+              min="1"
+              step="0.1"
+              class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              placeholder="800"
+            />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Tipo de Pintura *
+            </label>
+            <select
+              name="cara_pintura_${caraCounter}"
+              required
+              class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            >
+              <option value="">Seleccionar tipo</option>
+              <option value="Vinilo Acrílico Premium">Vinilo Acrílico Premium</option>
+              <option value="Látex Exterior">Látex Exterior</option>
+              <option value="Esmalte Industrial">Esmalte Industrial</option>
+              <option value="Pintura Patrimonial">Pintura Patrimonial</option>
+              <option value="Vinilo Acrílico">Vinilo Acrílico</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Color *
+            </label>
+            <input
+              type="text"
+              name="cara_color_${caraCounter}"
+              required
+              class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              placeholder="Ej: Blanco Hueso"
+            />
+          </div>
+        </div>
+      `;
+      
+      container.appendChild(caraDiv);
+    }
+
+    function removeCara(button) {
+      button.closest('.border').remove();
+    }
+
+    // Make functions global
+    window.removeCara = removeCara;
+
+    document.addEventListener('DOMContentLoaded', function() {
+      // Add first cara by default
+      addCara();
+
+      // Add cara button
+      document.getElementById('add-cara-btn').addEventListener('click', addCara);
+
+      // Form submission
+      document.getElementById('projectForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(e.target);
+        const nombre = formData.get('nombre');
+        
+        if (!nombre) {
+          ToastManager.show('Por favor complete todos los campos requeridos', 'error');
+          return;
+        }
+
+        // Simulate project creation
+        ToastManager.show('Proyecto creado exitosamente', 'success');
+        
+        setTimeout(() => {
+          window.location.href = '/proyectos';
+        }, 1500);
+      });
+    });
+  </script>
+</Base>

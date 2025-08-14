@@ -1,0 +1,192 @@
+---
+const currentPath = Astro.url.pathname;
+---
+
+<nav class="bg-white border-b border-gray-200 sticky top-0 z-40">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between items-center h-16">
+      <!-- Logo -->
+      <div class="flex items-center">
+        <a href="/dashboard" class="flex items-center space-x-3">
+          <div class="w-8 h-8 bg-primary-600 rounded-lg flex items-center justify-center">
+            <span class="text-white font-bold text-lg">F</span>
+          </div>
+          <span class="text-xl font-semibold text-gray-900">Freshouse</span>
+        </a>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <div class="hidden md:flex items-center space-x-8" id="desktop-menu">
+        <!-- Menu items will be populated by JavaScript based on role -->
+      </div>
+
+      <!-- Mobile menu button -->
+      <div class="md:hidden">
+        <button
+          type="button"
+          class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100"
+          id="mobile-menu-button"
+        >
+          <svg class="block h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- User menu -->
+      <div class="hidden md:flex items-center space-x-4">
+        <div class="relative">
+          <button
+            type="button"
+            class="flex items-center space-x-3 text-sm rounded-full focus:outline-none focus:ring-2 focus:ring-primary-500"
+            id="user-menu-button"
+          >
+            <div class="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center">
+              <svg class="w-5 h-5 text-gray-600" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"></path>
+              </svg>
+            </div>
+            <span class="text-gray-700 font-medium" id="user-name"></span>
+          </button>
+          
+          <!-- Dropdown menu -->
+          <div class="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg border border-gray-200 hidden" id="user-dropdown">
+            <div class="py-1">
+              <button
+                onclick="logout()"
+                class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center space-x-2"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                </svg>
+                <span>Cerrar sesión</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div class="md:hidden hidden border-t border-gray-200" id="mobile-menu">
+    <div class="px-2 pt-2 pb-3 space-y-1" id="mobile-menu-items">
+      <!-- Menu items will be populated by JavaScript -->
+    </div>
+    <div class="pt-4 pb-3 border-t border-gray-200">
+      <div class="flex items-center px-4 space-x-3">
+        <div class="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center">
+          <svg class="w-5 h-5 text-gray-600" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"></path>
+          </svg>
+        </div>
+        <span class="text-gray-700 font-medium" id="mobile-user-name"></span>
+      </div>
+      <div class="mt-3 px-2 space-y-1">
+        <button
+          onclick="logout()"
+          class="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50"
+        >
+          Cerrar sesión
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<script>
+  const menuItems = {
+    'Administrador': [
+      { name: 'Dashboard', href: '/dashboard', icon: '📊' },
+      { name: 'Proyectos', href: '/proyectos', icon: '🏗️' },
+      { name: 'Crear Proyecto', href: '/proyectos/nuevo', icon: '➕' },
+      { name: 'Inventario', href: '/inventario', icon: '📦' },
+      { name: 'Usuarios', href: '/usuarios', icon: '👥' },
+      { name: 'Reportes', href: '/reportes', icon: '📈' }
+    ],
+    'Supervisor': [
+      { name: 'Dashboard', href: '/dashboard', icon: '📊' },
+      { name: 'Mis Proyectos', href: '/proyectos', icon: '🏗️' },
+      { name: 'Registrar Actividad', href: '/actividades/registrar', icon: '📝' }
+    ]
+  };
+
+  function updateNavigation() {
+    const rol = sessionStorage.getItem('rol');
+    if (!rol) return;
+
+    const items = menuItems[rol] || [];
+    const currentPath = window.location.pathname;
+    
+    // Update desktop menu
+    const desktopMenu = document.getElementById('desktop-menu');
+    if (desktopMenu) {
+      desktopMenu.innerHTML = items.map(item => `
+        <a href="${item.href}" class="flex items-center space-x-2 px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
+          currentPath === item.href || currentPath.startsWith(item.href + '/') 
+            ? 'text-primary-600 bg-primary-50' 
+            : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+        }">
+          <span>${item.icon}</span>
+          <span>${item.name}</span>
+        </a>
+      `).join('');
+    }
+
+    // Update mobile menu
+    const mobileMenuItems = document.getElementById('mobile-menu-items');
+    if (mobileMenuItems) {
+      mobileMenuItems.innerHTML = items.map(item => `
+        <a href="${item.href}" class="flex items-center space-x-2 px-3 py-2 rounded-md text-base font-medium transition-colors ${
+          currentPath === item.href || currentPath.startsWith(item.href + '/')
+            ? 'text-primary-600 bg-primary-50'
+            : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+        }">
+          <span>${item.icon}</span>
+          <span>${item.name}</span>
+        </a>
+      `).join('');
+    }
+
+    // Update user name
+    const userName = sessionStorage.getItem('userName') || rol;
+    const userNameElement = document.getElementById('user-name');
+    const mobileUserNameElement = document.getElementById('mobile-user-name');
+    if (userNameElement) userNameElement.textContent = userName;
+    if (mobileUserNameElement) mobileUserNameElement.textContent = userName;
+  }
+
+  function logout() {
+    sessionStorage.clear();
+    window.location.href = '/';
+  }
+
+  // Mobile menu toggle
+  document.addEventListener('DOMContentLoaded', function() {
+    updateNavigation();
+
+    const mobileMenuButton = document.getElementById('mobile-menu-button');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const userMenuButton = document.getElementById('user-menu-button');
+    const userDropdown = document.getElementById('user-dropdown');
+
+    if (mobileMenuButton && mobileMenu) {
+      mobileMenuButton.addEventListener('click', function() {
+        mobileMenu.classList.toggle('hidden');
+      });
+    }
+
+    if (userMenuButton && userDropdown) {
+      userMenuButton.addEventListener('click', function() {
+        userDropdown.classList.toggle('hidden');
+      });
+
+      // Close dropdown when clicking outside
+      document.addEventListener('click', function(event) {
+        if (!userMenuButton.contains(event.target) && !userDropdown.contains(event.target)) {
+          userDropdown.classList.add('hidden');
+        }
+      });
+    }
+  });
+</script>
